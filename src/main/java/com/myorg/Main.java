@@ -24,7 +24,8 @@ public class Main {
         try {
             SymmetricEncryption.process("Testing symmetric encryption!");
             AsymmetricEncryption.process("Testing asymmetric encryption!");
-            DigitalSignature.process("Testing Message digest finger print verification!");
+            DigitalSignature.rawImpl.process("Testing Message digest finger print verification!");
+            DigitalSignature.signImpl.process("Testing Message digest finger print verification!");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

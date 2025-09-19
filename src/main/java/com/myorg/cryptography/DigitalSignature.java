@@ -1,7 +1,6 @@
 package com.myorg.cryptography;
 
 import javax.crypto.Cipher;
-import javax.crypto.NoSuchPaddingException;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.Arrays;
@@ -14,39 +13,76 @@ and the digest is encrypted using the sender private key
  */
 public class DigitalSignature {
 
-    public static byte[] getDigitalSignature(byte[] input, PrivateKey privateKey) throws Exception {
-        MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
-        byte[] messageHash = messageDigest.digest(input);
+    public static final String Ed25519 = "Ed25519";
 
-        Cipher cipher = Cipher.getInstance("RSA");
-        cipher.init(Cipher.ENCRYPT_MODE, privateKey);
-        return cipher.doFinal(messageHash);
+    public static class rawImpl {
+
+
+        public static byte[] getDigitalSignature(byte[] input, PrivateKey privateKey) throws Exception {
+            MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+            byte[] messageHash = messageDigest.digest(input);
+
+            Cipher cipher = Cipher.getInstance("RSA");
+            cipher.init(Cipher.ENCRYPT_MODE, privateKey);
+            return cipher.doFinal(messageHash);
+        }
+
+        public static boolean verify(byte[] plainText, byte[] digitalSignature, PublicKey publicKey) throws Exception {
+            MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+            byte[] hashedMessage = messageDigest.digest(plainText);
+
+            // Decrypt messageHash from digital signature
+            Cipher cipher = Cipher.getInstance("RSA");
+            cipher.init(Cipher.DECRYPT_MODE, publicKey);
+            byte[] decryptedMessageHash = cipher.doFinal(digitalSignature);
+
+            // Compare with calculated message hash
+            return Arrays.equals(hashedMessage, decryptedMessageHash);
+
+        }
+
+        public static void process(String text) throws Exception {
+            System.out.println("--------------------Digital Signature (Raw implementation)------------------------");
+            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+            KeyPair keyPair = keyPairGenerator.generateKeyPair();
+
+            byte[] input = text.getBytes(StandardCharsets.UTF_8);
+            byte[] digitalSignature = getDigitalSignature(input, keyPair.getPrivate());
+
+            System.out.println("Signature Value: " + HexFormat.of().formatHex(digitalSignature));
+            System.out.println("Verification: " + verify(input, digitalSignature, keyPair.getPublic()));
+
+        }
     }
 
-    public static boolean verify(byte[] plainText, byte[] digitalSignature, PublicKey publicKey) throws Exception {
-        MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
-        byte[] hashedMessage = messageDigest.digest(plainText);
+    public static class signImpl {
 
-        // Decrypt messageHash from digital signature
-        Cipher cipher = Cipher.getInstance("RSA");
-        cipher.init(Cipher.DECRYPT_MODE, publicKey);
-        byte[] decryptedMessageHash = cipher.doFinal(digitalSignature);
+        public static byte[] generateDigitalSignature(String input, PrivateKey privateKey) throws Exception {
+            Signature signature = Signature.getInstance(Ed25519);
+            signature.initSign(privateKey);
+            signature.update(input.getBytes());
 
-        // Compare with calculated message hash
-        return Arrays.equals(hashedMessage, decryptedMessageHash);
+            return signature.sign();
+        }
 
-    }
+        public static boolean verifyDigitalSignature(String input, byte[] digitalSignature, PublicKey publicKey)
+                throws Exception {
+            Signature signature = Signature.getInstance(Ed25519);
+            signature.initVerify(publicKey);
+            signature.update(input.getBytes());
+            return signature.verify(digitalSignature);
+        }
 
-    public static void process(String text) throws Exception {
-        System.out.println("--------------------Digital Signature------------------------");
-        KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-        KeyPair keyPair = keyPairGenerator.generateKeyPair();
 
-        byte[] input = text.getBytes(StandardCharsets.UTF_8);
-        byte[] digitalSignature = getDigitalSignature(input, keyPair.getPrivate());
+        public static void process(String input) throws Exception {
+            System.out.println("--------------------Digital Signature (Raw implementation)------------------------");
 
-        System.out.println("Signature Value: " + HexFormat.of().formatHex(digitalSignature));
-        System.out.println("Verification: " + verify(input, digitalSignature, keyPair.getPublic()));
+            KeyPair keyPair = KeyPairGenerator.getInstance(Ed25519).generateKeyPair();
+            byte[] digitalSignature = generateDigitalSignature(input, keyPair.getPrivate());
 
+            System.out.println("Signature Value: " + HexFormat.of().formatHex(digitalSignature));
+            System.out.println("Verification: " + verifyDigitalSignature(input, digitalSignature, keyPair.getPublic()));
+
+        }
     }
 }
