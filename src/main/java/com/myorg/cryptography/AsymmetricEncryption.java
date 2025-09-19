@@ -1,4 +1,4 @@
-package com.myorg;
+package com.myorg.cryptography;
 
 import javax.crypto.Cipher;
 import java.nio.charset.StandardCharsets;
@@ -28,17 +28,16 @@ public class AsymmetricEncryption {
         return new String(plainText);
     }
 
-    public static void process() throws Exception {
+    public static void process(String input) throws Exception {
         System.out.println("--------------------Asymmetric Encryption------------------------");
         var keyPair = generateKey();
-        var input = "Text for encrypting and decrypting test!";
         var publicKey = keyPair.getPublic();
         var privateKey = keyPair.getPrivate();
         byte[] cipherText = encrypt(input, publicKey);
         System.out.println("Public key: " + HexFormat.of().formatHex(publicKey.getEncoded()));
         System.out.println("Private key: " + HexFormat.of().formatHex(privateKey.getEncoded()));
         System.out.println("Cipher text: " + HexFormat.of().formatHex(cipherText));
-        System.out.println("Plain text" + decrypt(cipherText, privateKey));
+        System.out.println("Plain text: " + decrypt(cipherText, privateKey));
     }
 
 

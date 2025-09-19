@@ -1,5 +1,9 @@
 package com.myorg;
 
+import com.myorg.cryptography.AsymmetricEncryption;
+import com.myorg.cryptography.DigitalSignature;
+import com.myorg.cryptography.SymmetricEncryption;
+
 import java.security.Provider;
 import java.security.Security;
 import java.util.Set;
@@ -18,8 +22,9 @@ public class Main {
         algos.forEach(System.out::println);
 
         try {
-            SymmetricEncryption.process();
-            AsymmetricEncryption.process();
+            SymmetricEncryption.process("Testing symmetric encryption!");
+            AsymmetricEncryption.process("Testing symmetric encryption!");
+            DigitalSignature.process("Testing Message digest finger print verification!");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

@@ -1,4 +1,4 @@
-package com.myorg;
+package com.myorg.cryptography;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
@@ -40,11 +40,10 @@ public class SymmetricEncryption {
         return new String(plainText);
     }
 
-    public static void process() throws Exception {
+    public static void process(String input) throws Exception {
         System.out.println("--------------------Symmetric Encryption------------------------");
         var secretKey = generateKey();
         var ivParameterSpec = generateIv();
-        var input = "Text for encrypting and decrypting test!";
         byte[] cipherText = encrypt(input, secretKey, ivParameterSpec);
         System.out.println("Secret key: " + HexFormat.of().formatHex(secretKey.getEncoded()));
         System.out.println("Cipher text: " + HexFormat.of().formatHex(cipherText));
